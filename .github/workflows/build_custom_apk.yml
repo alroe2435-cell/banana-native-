@@ -42,12 +42,12 @@ jobs:
         run: |
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug --no-daemon --stacktrace
+            ./gradlew assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake --no-daemon --stacktrace
           elif [ -f "../gradlew" ]; then
             chmod +x ../gradlew
-            ../gradlew assembleDebug --no-daemon --stacktrace
+            ../gradlew assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake --no-daemon --stacktrace
           else
-            gradle assembleDebug --no-daemon --stacktrace
+            gradle assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake --no-daemon --stacktrace
           fi
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
