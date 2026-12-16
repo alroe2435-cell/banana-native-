@@ -122,8 +122,10 @@ jobs:
             -PnxLsfg=false \
             --no-daemon \
             --stacktrace 2>&1 | tee build.log || {
-              echo "================ FIRST CMAKE ERROR ================"
-              grep -A 25 -E "CMake Error|C/C\+\+: clang|fatal error:" build.log | head -n 45
+              echo "================ EXACT CMAKE FAILURE ================"
+              grep -B 35 -A 5 "Configuring incomplete, errors occurred!" build.log || true
+              echo "================ CMAKE ERROR LOG FILE ================"
+              find . -name "CMakeError.log" -exec cat {} + || true
               exit 1
             }
       - name: 7. Publish Custom APK to GitHub Releases
