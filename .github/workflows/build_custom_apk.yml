@@ -114,7 +114,6 @@ jobs:
             CMD="../gradlew"
           fi
 
-          # Ensure CMake finds host tools & ninja properly
           sudo apt-get update && sudo apt-get install -y ninja-build pkg-config
 
           $CMD assembleDebug \
@@ -125,8 +124,10 @@ jobs:
             -PnxLsfg=false \
             --no-daemon \
             --stacktrace 2>&1 | tee build.log || {
-              echo "================ CMAKE CONFIGURE OUTPUT ================"
-              grep -A 40 -E "Configuring incomplete|CMake Error|Call Stack" build.log || tail -n 50 build.log
+              echo "================ EXACT CMAKE ERROR LINES ================"
+              grep -n -C 15 "Configuring incomplete" build.log || true
+              echo "================ ALL CMAKE WARNINGS/ERRORS ================"
+              grep -n -A 5 -i "CMake Error" build.log || true
               exit 1
             }
       - name: 7. Publish Custom APK to GitHub Releases
