@@ -6,6 +6,9 @@ on:
       - '**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -41,12 +44,27 @@ jobs:
       - name: Build Custom APK
         working-directory: ./source_code/android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ls -la
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          elif [ -f "../gradlew" ]; then
+            chmod +x ../gradlew
+            ../gradlew assembleDebug --no-daemon --stacktrace
+          elif [ -f "./build.sh" ]; then
+            chmod +x ./build.sh
+            ./build.sh
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
 
-      - name: Upload Ready-to-Install APK
-        uses: actions/upload-artifact@v4
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: BananaNative-Exynos-Mali-Custom
-          path: source_code/android/**/build/outputs/apk/**/*.apk
-          if-no-files-found: error
+          tag_name: v0.54-exynos-mali-${{ github.run_number }}
+          name: BananaNative Exynos & Mali Custom Build #${{ github.run_number }}
+          body: |
+            גרסה מותאמת אוטומטית עבור מעבדי Exynos ו-Mali.
+          files: source_code/**/build/outputs/apk/**/*.apk
+          draft: false
+          prerelease: false
