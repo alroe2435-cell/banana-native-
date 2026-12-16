@@ -120,15 +120,10 @@ jobs:
             -PnxPackEngine=fake \
             -PnxFsr4Npu=false \
             -PnxLsfg=false \
-            -PnxGames="" \
             --no-daemon \
             --stacktrace 2>&1 | tee build.log || {
-              echo "================ CMAKE / NDK ERROR LOG ================"
-              find . -name "CMakeError.log" -o -name "CMakeOutput.log" | while read logf; do
-                echo "--- File: $logf ---"
-                tail -n 40 "$logf"
-              done
-              grep -B 5 -A 15 -E "CMake Error|error:|undefined reference|No such file|Could NOT find" build.log | tail -n 60
+              echo "================ FIRST CMAKE ERROR ================"
+              grep -A 25 -E "CMake Error|C/C\+\+: clang|fatal error:" build.log | head -n 45
               exit 1
             }
       - name: 7. Publish Custom APK to GitHub Releases
