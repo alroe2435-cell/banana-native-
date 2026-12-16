@@ -101,7 +101,7 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;28.2.13676358" "cmake;3.22.1"
-      - name: 6. Inspect Native CMake Structure & Build APK
+      - name: 6. Build Custom APK
         working-directory: ./source_code/android/app
         run: |
           set -o pipefail
@@ -114,6 +114,9 @@ jobs:
             CMD="../gradlew"
           fi
 
+          # Ensure CMake finds host tools & ninja properly
+          sudo apt-get update && sudo apt-get install -y ninja-build pkg-config
+
           $CMD assembleDebug \
             -PnxPlay=false \
             -PnxLive=false \
@@ -122,10 +125,8 @@ jobs:
             -PnxLsfg=false \
             --no-daemon \
             --stacktrace 2>&1 | tee build.log || {
-              echo "================ EXACT CMAKE FAILURE ================"
-              grep -B 35 -A 5 "Configuring incomplete, errors occurred!" build.log || true
-              echo "================ CMAKE ERROR LOG FILE ================"
-              find . -name "CMakeError.log" -exec cat {} + || true
+              echo "================ CMAKE CONFIGURE OUTPUT ================"
+              grep -A 40 -E "Configuring incomplete|CMake Error|Call Stack" build.log || tail -n 50 build.log
               exit 1
             }
       - name: 7. Publish Custom APK to GitHub Releases
