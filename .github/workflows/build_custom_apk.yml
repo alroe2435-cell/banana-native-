@@ -1,14 +1,13 @@
-name: Build BananaNative (Exynos & Mali Edition)
+# build_custom_apk.yml
 
+name: Build BananaNative (Exynos & Mali Edition)
 on:
   push:
     branches:
       - '**'
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -21,7 +20,6 @@ jobs:
           HOST="git.eden-emu.dev"
           REPO="Wick3dPhant0m/BananaNative.git"
           git clone --recursive "https://${HOST}/${REPO}" source_code
-
       - name: Apply Exynos & Mali Compatibility Patches
         run: |
           if [ -f "patch_mali_exynos.py" ]; then
@@ -29,7 +27,6 @@ jobs:
           else
             echo "Warning: patch_mali_exynos.py not found"
           fi
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -40,31 +37,26 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
-
       - name: Build Custom APK
-        working-directory: ./source_code/android
+        working-directory: ./source_code/android/app
         run: |
-          ls -la
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug --no-daemon --stacktrace
           elif [ -f "../gradlew" ]; then
             chmod +x ../gradlew
             ../gradlew assembleDebug --no-daemon --stacktrace
-          elif [ -f "./build.sh" ]; then
-            chmod +x ./build.sh
-            ./build.sh
           else
             gradle assembleDebug --no-daemon --stacktrace
           fi
-
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.54-exynos-mali-${{ github.run_number }}
           name: BananaNative Exynos & Mali Custom Build #${{ github.run_number }}
           body: |
-            גרסה מותאמת אוטומטית עבור מעבדי Exynos ו-Mali.
-          files: source_code/**/build/outputs/apk/**/*.apk
+            גרסה מותאמת אוטומטית עבור מעבדי Exynos ו-Mali.          files: source_code/**/build/outputs/apk/**/*.apk
           draft: false
           prerelease: false
+
+
