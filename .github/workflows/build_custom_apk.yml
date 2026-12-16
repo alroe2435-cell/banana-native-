@@ -40,15 +40,20 @@ jobs:
       - name: Build Custom APK
         working-directory: ./source_code/android/app
         run: |
+          set -o pipefail
+          CMD="gradle"
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake --no-daemon --stacktrace
+            CMD="./gradlew"
           elif [ -f "../gradlew" ]; then
             chmod +x ../gradlew
-            ../gradlew assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake --no-daemon --stacktrace
-          else
-            gradle assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake --no-daemon --stacktrace
+            CMD="../gradlew"
           fi
+          $CMD assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake -PnxFsr4Npu=false -PnxLsfg=false --no-daemon --stacktrace 2>&1 | tee build.log || {
+            echo "=== EXACT ERROR SUMMARY ==="
+            grep -C 15 -E "FAILURE:|What went wrong:|Caused by:|error:" build.log | tail -n 50
+            exit 1
+          }
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
