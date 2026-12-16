@@ -14,7 +14,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Clone BananaNative Source Code
-        run: git clone --recursive https://eden-emu.dev source_code
+        run: |
+          HOST="git.eden-emu.dev"
+          REPO="Wick3dPhant0m/BananaNative.git"
+          git clone --recursive "https://${HOST}/${REPO}" source_code
 
       - name: Apply Exynos & Mali Compatibility Patches
         run: |
