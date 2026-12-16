@@ -14,10 +14,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Clone BananaNative Source Code
-        run: |
-          git clone --recursive https://eden-emu.dev source_code || \
-          git clone --recursive https://eden-emu.dev source_code || \
-          git clone --recursive https://github.com source_code
+        run: git clone --recursive https://eden-emu.dev source_code
 
       - name: Apply Exynos & Mali Compatibility Patches
         run: |
@@ -40,7 +37,7 @@ jobs:
         run: sdkmanager --install "ndk;26.3.11579264" "cmake;3.22.1"
 
       - name: Build Custom APK
-        working-directory: ./source_code
+        working-directory: ./source_code/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
@@ -49,5 +46,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BananaNative-Exynos-Mali-Custom
-          path: source_code/**/build/outputs/apk/**/*.apk
+          path: source_code/android/**/build/outputs/apk/**/*.apk
           if-no-files-found: error
