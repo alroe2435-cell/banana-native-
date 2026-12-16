@@ -16,6 +16,7 @@ jobs:
       - name: Clone BananaNative Source Code
         run: |
           git clone --recursive https://eden-emu.dev source_code || \
+          git clone --recursive https://eden-emu.dev source_code || \
           git clone --recursive https://github.com source_code
 
       - name: Apply Exynos & Mali Compatibility Patches
