@@ -36,7 +36,7 @@ jobs:
       - name: Install Android NDK and CMake
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;28.2.13676358" "cmake;3.22.1"
       - name: Build Custom APK
         working-directory: ./source_code/android/app
         run: |
@@ -49,9 +49,9 @@ jobs:
             chmod +x ../gradlew
             CMD="../gradlew"
           fi
-          $CMD assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake -PnxFsr4Npu=false -PnxLsfg=false --no-daemon --stacktrace 2>&1 | tee build.log || {
-            echo "=== EXACT ERROR SUMMARY ==="
-            grep -C 15 -E "FAILURE:|What went wrong:|Caused by:|error:" build.log | tail -n 50
+          $CMD assembleDebug -PnxPlay=false -PnxLive=false -PnxPackEngine=fake -PnxFsr4Npu=false -PnxLsfg=false -PnxGames="" --no-daemon --stacktrace 2>&1 | tee build.log || {
+            echo "=== CMAKE ERROR DETAILS ==="
+            grep -B 5 -A 15 -E "CMake Error|error:|undefined reference|No such file" build.log | tail -n 60
             exit 1
           }
       - name: Publish APK to GitHub Releases
