@@ -10,17 +10,20 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Source Code
+      - name: Checkout Your Patch Repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Clone BananaNative Source Code
+        run: |
+          git clone --recursive https://eden-emu.dev source_code || \
+          git clone --recursive https://github.com source_code
 
       - name: Apply Exynos & Mali Compatibility Patches
         run: |
           if [ -f "patch_mali_exynos.py" ]; then
             python3 patch_mali_exynos.py
           else
-            echo "Warning: patch_mali_exynos.py not found, skipping patch step."
+            echo "Warning: patch_mali_exynos.py not found"
           fi
 
       - name: Set up JDK 17
@@ -35,15 +38,15 @@ jobs:
       - name: Install Android NDK and CMake
         run: sdkmanager --install "ndk;26.3.11579264" "cmake;3.22.1"
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
       - name: Build Custom APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        working-directory: ./source_code
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload Ready-to-Install APK
         uses: actions/upload-artifact@v4
         with:
           name: BananaNative-Exynos-Mali-Custom
-          path: "**/build/outputs/apk/**/*.apk"
+          path: source_code/**/build/outputs/apk/**/*.apk
           if-no-files-found: error
